@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0f172a">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none';">
+  <title>My Memo 空アプリ試験 Prototype v0.1.0</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111c33;
+      --surface-2: #182542;
+      --border: #263659;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --ok-bg: #052e1e;
+      --ok-fg: #4ade80;
+      --ok-bd: #166534;
+      --warn-bg: #352306;
+      --warn-fg: #fbbf24;
+      --warn-bd: #854d0e;
+      --ng-bg: #3b0a14;
+      --ng-fg: #fb7185;
+      --ng-bd: #9f1239;
+      --info-bg: #0c2340;
+      --info-fg: #7dd3fc;
+      --info-bd: #075985;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 14px 12px 48px;
+    }
+
+    .hero {
+      background: linear-gradient(145deg, #0f172a 0%, #172544 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 16px;
+      margin-bottom: 14px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    .hero-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      line-height: 1.25;
+      color: #f8fafc;
+      letter-spacing: 0.01em;
+    }
+
+    .hero-credit {
+      margin: 4px 0 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .hero-note {
+      margin: 10px 0 0;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 14px;
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: #f8fafc;
+    }
+
+    .p-tag {
+      display: inline-block;
+      background: var(--info-bg);
+      color: var(--info-fg);
+      border: 1px solid var(--info-bd);
+      border-radius: 6px;
+      padding: 1px 7px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-right: 6px;
+      vertical-align: 1px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-ok { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-bd); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-bd); }
+    .badge-ng { background: var(--ng-bg); color: var(--ng-fg); border-color: var(--ng-bd); }
+    .badge-info { background: var(--info-bg); color: var(--info-fg); border-color: var(--info-bd); }
+
+    .kv-list {
+      display: grid;
+      grid-template-columns: minmax(120px, 34%) 1fr;
+      gap: 6px 10px;
+      margin: 8px 0;
+      font-size: 0.88rem;
+    }
+
+    .kv-key {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .kv-val {
+      color: var(--text);
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+    }
+
+    .selftest-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .selftest-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .selftest-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .selftest-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .selftest-detail {
+      margin-top: 4px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--accent-dark);
+      background: #0c3559;
+      color: #f0f9ff;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 44px;
+      line-height: 1.25;
+      touch-action: manipulation;
+    }
+
+    button:hover:not(:disabled) {
+      background: #0e4a7a;
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    button.danger {
+      background: #450a18;
+      border-color: #9f1239;
+      color: #ffe4e6;
+    }
+
+    .result-box {
+      margin-top: 8px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: #0d1629;
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .note-box {
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-bd);
+      color: #fde68a;
+      font-size: 0.84rem;
+    }
+
+    .info-box {
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--info-bg);
+      border: 1px solid var(--info-bd);
+      color: #bae6fd;
+      font-size: 0.84rem;
+    }
+
+    .subpanel {
+      margin-top: 10px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .subpanel h3 {
+      margin: 0 0 6px;
+      font-size: 0.93rem;
+      color: #e0f2fe;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 0.84rem;
+    }
+
+    .data-table th,
+    .data-table td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+    }
+
+    .data-table th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .asset-list {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      word-break: break-all;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 520px) {
+      .kv-list {
+        grid-template-columns: 1fr;
+        gap: 2px;
+      }
+      .kv-key {
+        margin-top: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <div class="hero-top">
+        <img class="hero-icon" src="./icons/icon-192.png" alt="My Memo アイコン" width="52" height="52">
+        <div>
+          <h1>My Memo 空アプリ試験 Prototype v0.1.0</h1>
+          <p class="hero-credit">Made by YUU</p>
+        </div>
+      </div>
+      <div class="pill-row">
+        <span class="pill" id="pill-network">通信状態: 確認中</span>
+        <span class="pill" id="pill-display">起動形態: 確認中</span>
+        <span class="pill" id="pill-secure">Secure Context: 確認中</span>
+      </div>
+      <p class="hero-note">
+        本編実装前の実機診断プロトタイプ（P1〜P10確認専用）です。扱うデータは架空の固定試験データのみで、秘密情報・個人情報は一切入力・保存しません。外部通信は行いません。
+      </p>
+    </header>
+
+    <!-- 起動時自己テスト -->
+    <section class="card" id="sec-selftest">
+      <div class="card-header">
+        <h2>起動時自己テスト（自動実行）</h2>
+        <span class="badge badge-info" id="selftest-summary">実行中...</span>
+      </div>
+      <ul class="selftest-list" id="selftest-list"></ul>
+      <div class="btn-row">
+        <button type="button" class="secondary" id="btn-rerun-selftest">自己テストを再実行</button>
+      </div>
+    </section>
+
+    <!-- 端末情報 -->
+    <section class="card" id="sec-device">
+      <div class="card-header">
+        <h2>端末・環境情報（診断用）</h2>
+      </div>
+      <div class="kv-list" id="device-info"></div>
+    </section>
+
+    <!-- P1: Manifest & Install -->
+    <section class="card" id="sec-p1">
+      <div class="card-header">
+        <h2><span class="p-tag">P1</span>マニフェスト・インストール確認</h2>
+        <span class="badge badge-info" id="p1-install-badge">待機中</span>
+      </div>
+      <div class="kv-list" id="p1-manifest-info"></div>
+      <div class="btn-row">
+        <button type="button" id="btn-p1-install" disabled>ホーム画面に追加（イベント待機中）</button>
+      </div>
+      <div class="result-box" id="p1-result">beforeinstallprompt イベントの受信状態を確認しています。</div>
+    </section>
+
+    <!-- P2 / P3: Service Worker & Offline & Update -->
+    <section class="card" id="sec-p2p3">
+      <div class="card-header">
+        <h2><span class="p-tag">P2 / P3</span>Service Worker・オフライン・版更新</h2>
+        <span class="badge badge-info" id="p2p3-sw-badge">確認中</span>
+      </div>
+      <div class="kv-list" id="p2p3-info"></div>
+      <div class="btn-row">
+        <button type="button" id="btn-p3-update">更新を確認（registration.update）</button>
+        <button type="button" class="secondary" id="btn-p2p3-refresh">状態を再取得</button>
+      </div>
+      <div class="result-box" id="p2p3-result">Service Worker の状態を取得しています。</div>
+      <div class="info-box">
+        P2確認: 準備完了後に全画面を閉じ、機内モードでホームアイコンから起動して各診断が動作することを確認してください。<br>
+        P3確認: 不完全更新の破棄および強制リロードなし（全画面終了後に揃った版へ切替）の仕様です。
+      </div>
+    </section>
+
+    <!-- P4 / P5 / P6: WebAuthn PRF -->
+    <section class="card" id="sec-p4p5p6">
+      <div class="card-header">
+        <h2><span class="p-tag">P4 / P5 / P6</span>WebAuthn PRF 診断パネル</h2>
+        <span class="badge badge-info" id="p4-state-badge">未登録</span>
+      </div>
+      <div class="info-box">
+        セキュリティ保護: PRF出力そのもの・鍵・資格情報IDの生値は画面にもコンソールにも一切表示・出力しません。バイト長・真偽・成否のみを表示します。登録時は platform認証器 / UV required / attestation none / ES256 / PRF拡張 を要求します。
+      </div>
+      <div class="kv-list" id="p4-saved-info"></div>
+      <div class="btn-row">
+        <button type="button" id="btn-p4-register">P4: 登録（PRF要求）</button>
+        <button type="button" id="btn-p4-auth" disabled>P4/P5: 認証（固定PRF入力）</button>
+        <button type="button" id="btn-p5-envelope" disabled>P5: 封筒テスト（作成＋再認証開封）</button>
+        <button type="button" id="btn-p5-reopen" disabled>P5: 保存済み封筒を再認証開封</button>
+        <button type="button" id="btn-p6-alt" disabled>P6: 別PRF入力で開封拒否テスト</button>
+        <button type="button" class="danger" id="btn-p4-clear">試験データをクリア</button>
+      </div>
+      <div class="result-box" id="p4p5p6-result">まず「P4: 登録（PRF要求）」を実行してください。</div>
+    </section>
+
+    <!-- P7: Storage Persist -->
+    <section class="card" id="sec-p7">
+      <div class="card-header">
+        <h2><span class="p-tag">P7</span>永続ストレージ（Storage API）</h2>
+        <span class="badge badge-info" id="p7-badge">確認中</span>
+      </div>
+      <div class="kv-list" id="p7-info"></div>
+      <div class="btn-row">
+        <button type="button" id="btn-p7-persist">永続化を申請（persist）</button>
+        <button type="button" class="secondary" id="btn-p7-refresh">再照会</button>
+      </div>
+      <div class="result-box" id="p7-result">Storage API を照会しています。</div>
+      <div class="note-box">
+        永続化が許可されてもデータの残存保証ではありません。閲覧履歴の削除とサイトデータ全消しは別であり、サイトデータ全消しでIndexedDBは消え得ます。
+      </div>
+    </section>
+
+    <!-- P8: Web Locks & Concurrency -->
+    <section class="card" id="sec-p8">
+      <div class="card-header">
+        <h2><span class="p-tag">P8</span>同時利用制御・Web Locks</h2>
+        <span class="badge badge-info" id="p8-badge">確認中</span>
+      </div>
+      <div class="kv-list" id="p8-info"></div>
+      <div class="btn-row">
+        <button type="button" id="btn-p8-test">Web Locks 排他動作テスト</button>
+      </div>
+      <div class="result-box" id="p8-result">Web Locks API の利用可否を確認しています。</div>
+      <div class="note-box">
+        実機確認事項: 2画面同時利用（複数タブ・分割画面での排他制御、競合上書きの抑止、背面移行・画面消灯・アプリ終了からの復帰時に旧画面が先に見えないこと、終了後の鍵再取得）は実機上で手動確認してください。
+      </div>
+    </section>
+
+    <!-- P9: Argon2id Benchmark -->
+    <section class="card" id="sec-p9">
+      <div class="card-header">
+        <h2><span class="p-tag">P9</span>Argon2id 実測パネル</h2>
+        <span class="badge badge-info" id="p9-badge">未計測</span>
+      </div>
+      <div class="kv-list" id="p9-params"></div>
+      <div class="btn-row">
+        <button type="button" id="btn-p9-run">Argon2id 実測を開始（初回＋連続5回）</button>
+      </div>
+      <div class="result-box" id="p9-result">ボタンを押すと専用Worker上でローカル同梱の hash-wasm による Argon2id 導出を初回＋連続5回（計6回）実測します。</div>
+      <div id="p9-table-wrap"></div>
+    </section>
+
+    <!-- P10: Cache Storage vs IndexedDB & Plaintext Check -->
+    <section class="card" id="sec-p10">
+      <div class="card-header">
+        <h2><span class="p-tag">P10</span>保存領域の区別・平文非保存診断</h2>
+        <span class="badge badge-info" id="p10-badge">確認中</span>
+      </div>
+      <div class="subpanel">
+        <h3>1. Cache Storage（静的アプリキャッシュ）</h3>
+        <div id="p10-cache-view" class="mono">読み込み中...</div>
+      </div>
+      <div class="subpanel">
+        <h3>2. IndexedDB（利用者データDB・試験用）</h3>
+        <div id="p10-idb-view" class="mono">読み込み中...</div>
+      </div>
+      <div class="subpanel">
+        <h3>3. IndexedDB 暗号化保存・平文非含有自己診断</h3>
+        <div class="btn-row">
+          <button type="button" id="btn-p10-diag">平文非保存診断を実行</button>
+          <button type="button" class="secondary" id="btn-p10-refresh">領域一覧を再取得</button>
+        </div>
+        <div class="result-box" id="p10-diag-result">診断待機中...</div>
+      </div>
+    </section>
+
+    <footer>
+      My Memo 空アプリ試験 Prototype v0.1.0 — Made by YUU
+    </footer>
+  </main>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
